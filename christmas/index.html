@@ -60,7 +60,7 @@ button:disabled{cursor:default;opacity:1;color:inherit}
 </style>
 <section aria-labelledby="h-meals">
 <h2 id="h-meals">Meals</h2>
-<p class="hint">Dec 23 to 26. Put your name on a meal.</p>
+<p class="hint">Dec 23 to 26. Put your name on a meal or a day's snacks.</p>
 <div id="days" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
@@ -120,8 +120,8 @@ var API='https://zvspjowypcfyntxxzues.supabase.co/rest/v1/entries';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2c3Bqb3d5cGNmeW50eHh6dWVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzU1NjUsImV4cCI6MjExMTk1MTU2NX0.fAj7_WDG6-V2OcGgrLQ_MZ3hzbuozCbGzrr6GewPQWo';
 var HEAD={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 var $=function(id){return document.getElementById(id);};
-var MEALS=['Breakfast','Lunch','Dinner'];
-var DAYS=[{label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[2]},{label:'Thu, Dec 24',note:'',slots:[0,1,2]},{label:'Fri, Dec 25',note:'Christmas Day',slots:[0,1,2]},{label:'Sat, Dec 26',note:'Check-out at 11 am',slots:[0]}];
+var MEALS=['Breakfast','Lunch','Dinner','Snacks'];
+var DAYS=[{label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[3,2]},{label:'Thu, Dec 24',note:'',slots:[0,1,3,2]},{label:'Fri, Dec 25',note:'Christmas Day',slots:[0,1,3,2]},{label:'Sat, Dec 26',note:'Check-out at 11 am',slots:[0]}];
 var state=null, loadError=false, cur=null, busy=false;
 
 function h(tag,attrs,kids){
@@ -140,12 +140,12 @@ function str(v,n){return typeof v==='string'?v.slice(0,n):'';}
 function newId(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 function build(rows){
-  var s={people:[],days:DAYS.map(function(d){return {label:d.label,meals:[0,1,2].map(function(){return {what:'',who:''};})};}),dishes:[],items:[]};
+  var s={people:[],days:DAYS.map(function(d){return {label:d.label,meals:[0,1,2,3].map(function(){return {what:'',who:''};})};}),dishes:[],items:[]};
   rows.sort(function(a,b){return a.id<b.id?-1:1;}).forEach(function(r){
     var d=r.data||{},m;
     if(r.kind==='person'){var n=str(d.name,24);if(n&&s.people.indexOf(n)<0)s.people.push(n);}
     else if(r.kind==='day'&&(m=/^day-([0-3])$/.exec(r.id))){if(str(d.label,80))s.days[+m[1]].label=str(d.label,80);}
-    else if(r.kind==='meal'&&(m=/^meal-([0-3])-([0-2])$/.exec(r.id)))s.days[+m[1]].meals[+m[2]]={what:str(d.what,80),who:str(d.who,24)};
+    else if(r.kind==='meal'&&(m=/^meal-([0-3])-([0-3])$/.exec(r.id)))s.days[+m[1]].meals[+m[2]]={what:str(d.what,80),who:str(d.who,24)};
     else if(r.kind==='dish'&&str(d.dish,80))s.dishes.push({id:r.id,dish:str(d.dish,80),who:str(d.who,24)});
     else if(r.kind==='item'&&str(d.name,80)){var how=d.how==='buy'||d.how==='home'?d.how:'';s.items.push({id:r.id,name:str(d.name,80),how:how,who:how?str(d.who,24):''});}
   });
@@ -166,7 +166,7 @@ function render(){
   var slots=0,covered=0;
   state.days.forEach(function(d,di){DAYS[di].slots.forEach(function(mi){var m=d.meals[mi];slots++;if(m.what||m.who)covered++;});});
   var open=state.items.filter(function(i){return !i.how;}).length;
-  $('summary').textContent=covered+' of '+slots+' meals covered · '+plural(state.dishes.length,'dinner dish','dinner dishes')+' · '+plural(open,'grocery item','grocery items')+' unclaimed';
+  $('summary').textContent=covered+' of '+slots+' meals and snacks covered · '+plural(state.dishes.length,'dinner dish','dinner dishes')+' · '+plural(open,'grocery item','grocery items')+' unclaimed';
 
   var days=$('days');days.replaceChildren();
   state.days.forEach(function(d,di){
