@@ -54,11 +54,13 @@ button:disabled{cursor:default;opacity:1;color:inherit}
 .row:not(:disabled):active,.daylabel:not(:disabled):active{background:var(--bg)}
 .add{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 16px;font-weight:600}
 .add[hidden]{display:none}
+.daylabel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.daynote{font-family:var(--body);font-weight:500;font-size:.9rem;color:var(--muted)}
 .blank{padding:14px;color:var(--muted)}
 </style>
 <section aria-labelledby="h-meals">
 <h2 id="h-meals">Meals</h2>
-<p class="hint">Three days, three meals a day. Put your name on one.</p>
+<p class="hint">Dec 23 to 26. Put your name on a meal.</p>
 <div id="days" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
@@ -119,6 +121,7 @@ var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
 var HEAD={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 var $=function(id){return document.getElementById(id);};
 var MEALS=['Breakfast','Lunch','Dinner'];
+var DAYS=[{label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[2]},{label:'Thu, Dec 24',note:'',slots:[0,1,2]},{label:'Fri, Dec 25',note:'Christmas Day',slots:[0,1,2]},{label:'Sat, Dec 26',note:'Heading home',slots:[0]}];
 var state=null, loadError=false, cur=null, busy=false;
 
 function h(tag,attrs,kids){
@@ -137,12 +140,12 @@ function str(v,n){return typeof v==='string'?v.slice(0,n):'';}
 function newId(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 function build(rows){
-  var s={people:[],days:[0,1,2].map(function(d){return {label:'Day '+(d+1),meals:[0,1,2].map(function(){return {what:'',who:''};})};}),dishes:[],items:[]};
+  var s={people:[],days:DAYS.map(function(d){return {label:d.label,meals:[0,1,2].map(function(){return {what:'',who:''};})};}),dishes:[],items:[]};
   rows.sort(function(a,b){return a.id<b.id?-1:1;}).forEach(function(r){
     var d=r.data||{},m;
     if(r.kind==='person'){var n=str(d.name,24);if(n&&s.people.indexOf(n)<0)s.people.push(n);}
-    else if(r.kind==='day'&&(m=/^day-([0-2])$/.exec(r.id))){if(str(d.label,80))s.days[+m[1]].label=str(d.label,80);}
-    else if(r.kind==='meal'&&(m=/^meal-([0-2])-([0-2])$/.exec(r.id)))s.days[+m[1]].meals[+m[2]]={what:str(d.what,80),who:str(d.who,24)};
+    else if(r.kind==='day'&&(m=/^day-([0-3])$/.exec(r.id))){if(str(d.label,80))s.days[+m[1]].label=str(d.label,80);}
+    else if(r.kind==='meal'&&(m=/^meal-([0-3])-([0-2])$/.exec(r.id)))s.days[+m[1]].meals[+m[2]]={what:str(d.what,80),who:str(d.who,24)};
     else if(r.kind==='dish'&&str(d.dish,80))s.dishes.push({id:r.id,dish:str(d.dish,80),who:str(d.who,24)});
     else if(r.kind==='item'&&str(d.name,80)){var how=d.how==='buy'||d.how==='home'?d.how:'';s.items.push({id:r.id,name:str(d.name,80),how:how,who:how?str(d.who,24):''});}
   });
@@ -161,15 +164,15 @@ function render(){
   $('mode').textContent=loadError?(state?'Can’t reach the list right now. This may be out of date.':'Can’t reach the list. Check your connection. It will retry on its own.'):state?'Tap any line to claim it or change it. No sign-in needed.':'Loading the plan…';
   if(!state){$('summary').textContent='';return;}
   var slots=0,covered=0;
-  state.days.forEach(function(d){d.meals.forEach(function(m){slots++;if(m.what||m.who)covered++;});});
+  state.days.forEach(function(d,di){DAYS[di].slots.forEach(function(mi){var m=d.meals[mi];slots++;if(m.what||m.who)covered++;});});
   var open=state.items.filter(function(i){return !i.how;}).length;
   $('summary').textContent=covered+' of '+slots+' meals covered · '+plural(state.dishes.length,'dinner dish','dinner dishes')+' · '+plural(open,'grocery item','grocery items')+' unclaimed';
 
   var days=$('days');days.replaceChildren();
   state.days.forEach(function(d,di){
     var card=h('div',{class:'card'});
-    card.append(h('button',{class:'daylabel',type:'button','aria-label':'Rename '+d.label,text:d.label,onclick:function(){openEditor({t:'day',di:di});}}));
-    d.meals.forEach(function(m,mi){
+    card.append(h('button',{class:'daylabel',type:'button','aria-label':'Rename '+d.label,onclick:function(){openEditor({t:'day',di:di});}},[h('span',{text:d.label}),DAYS[di].note?h('span',{class:'daynote',text:DAYS[di].note}):null]));
+    DAYS[di].slots.forEach(function(mi){var m=d.meals[mi];
       card.append(h('button',{class:'row',type:'button',onclick:function(){openEditor({t:'meal',di:di,mi:mi});}},[
         h('span',{class:'slot',text:MEALS[mi]}),
         h('span',{class:'what'+(m.what?'':' empty'),text:m.what||(m.who?'Menu to come':'Nobody yet')}),
