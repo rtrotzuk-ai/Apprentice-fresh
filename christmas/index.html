@@ -39,7 +39,7 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-dire
 <p class="dates">DECEMBER 23–26, 2026</p>
 <h1>Christmas Together</h1>
 <p class="tag">One family. Three nights. Everything organized.</p>
-<ul class="stats"><li><b>12</b><span>Guests</span></li><li><b>8</b><span>Meals</span></li><li><b>3</b><span>Nights</span></li></ul>
+<ul class="stats"><li><b>12</b><span>Guests</span></li><li><b>6</b><span>Meals</span></li><li><b>3</b><span>Nights</span></li></ul>
 </div>
 <p id="summary"></p>
 <p id="mode"></p>
@@ -153,8 +153,8 @@ var $=function(id){return document.getElementById(id);};
 /* slot ids: 0 breakfast, 1 lunch, 2 dinner, 3 snacks. Third value true = everyone cooks (dish list). */
 var DAYS=[
  {label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[[3,'Snacks'],[2,'Arrival dinner']]},
- {label:'Thu, Dec 24',note:'Christmas Eve',slots:[[0,'Breakfast'],[1,'Lunch'],[3,'Snacks'],[2,'Christmas Eve dinner']]},
- {label:'Fri, Dec 25',note:'Christmas Day',slots:[[0,'Breakfast'],[1,'Lunch'],[3,'Snacks'],[2,'Christmas dinner',true]]},
+ {label:'Thu, Dec 24',note:'Christmas Eve',slots:[[0,'Brunch'],[3,'Snacks'],[2,'Christmas Eve dinner']]},
+ {label:'Fri, Dec 25',note:'Christmas Day',slots:[[0,'Brunch'],[3,'Snacks'],[2,'Christmas dinner',true]]},
  {label:'Sat, Dec 26',note:'Check-out at 11 am',slots:[[0,'Breakfast']]}
 ];
 var state=null, loadError=false, cur=null, busy=false;
@@ -294,7 +294,7 @@ function openEditor(ctx){
   if(ctx.t==='meal'){
     var m=meal(ctx.di,ctx.si);
     title=DAYS[ctx.di].label+' · '+ctx.name;
-    f.append(textField(ctx.si===3?'What snacks?':'What are we eating?',m.what,ctx.si===3?'Chips, veggies and dip':'Pancakes and bacon'),whoField(ctx.si===3?'Who is bringing them?':'Who is making it?',m.who));
+    f.append(textField(ctx.si===3?'What snacks?':'What are we eating?',m.what,ctx.si===3?'Chips, veggies and dip':'Eggs, bacon and pancakes'),whoField(ctx.si===3?'Who is bringing them?':'Who is making it?',m.who));
     if(m.what||m.who)removeLabel='Clear';
   }else if(ctx.t==='dish'){
     var d=ctx.row||{dish:'',who:''};
