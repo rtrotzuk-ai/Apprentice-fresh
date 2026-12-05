@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Meal Plan</title>
+<title>Christmas Together</title>
 <link id="fonts" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style id="css">
 /* One phone-width column: summary first, then meals by day, Christmas dinner, groceries. Open things wear an amber pill. */
-:root{--bg:#f2f6f4;--surface:#fff;--ink:#16241f;--muted:#5a6d65;--line:#d7e1dc;--accent:#1f6b52;--accent-ink:#fff;--warn-bg:#fdebc4;--warn-ink:#734600;--ok-bg:#dbefe5;--ok-ink:#164f3d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif}
+:root{--hero:#1d4a3a;--hero-ink:#fff;--bg:#f2f6f4;--surface:#fff;--ink:#16241f;--muted:#5a6d65;--line:#d7e1dc;--accent:#1f6b52;--accent-ink:#fff;--warn-bg:#fdebc4;--warn-ink:#734600;--ok-bg:#dbefe5;--ok-ink:#164f3d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1613;--surface:#17221e;--ink:#e7f0eb;--muted:#9bafa6;--line:#2a3a34;--accent:#62c6a1;--accent-ink:#08231a;--warn-bg:#4a3608;--warn-ink:#ffd98a;--ok-bg:#163b2f;--ok-ink:#a9e6cd}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0e1613;--surface:#17221e;--ink:#e7f0eb;--muted:#9bafa6;--line:#2a3a34;--accent:#62c6a1;--accent-ink:#08231a;--warn-bg:#4a3608;--warn-ink:#ffd98a;--ok-bg:#163b2f;--ok-ink:#a9e6cd}
 *{box-sizing:border-box}
@@ -22,14 +22,25 @@ button,input,select{font:inherit;color:inherit}
 <body>
 <div id="app">
 <style>
-main{max-width:640px;margin:0 auto;padding:24px 16px 96px;display:flex;flex-direction:column;gap:28px}
-header h1{font-size:2rem;line-height:1.1}
-#summary{margin:8px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
-#mode{margin:6px 0 0;color:var(--muted);min-height:1.45em}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:28px}
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:16px;padding:20px}
+.hero .dates{margin:0;font-size:.8rem;letter-spacing:.08em;font-weight:600;opacity:.85}
+.hero h1{font-size:2rem;line-height:1.1;margin:6px 0 8px}
+.hero .tag{margin:0;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.stats b{display:block;font-family:var(--display);font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:.9rem;opacity:.9}
+#summary{margin:14px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+#mode{margin:4px 0 0;color:var(--muted);min-height:1.45em}
 </style>
 <main>
 <header>
-<h1>Christmas meal plan</h1>
+<div class="hero">
+<p class="dates">DECEMBER 23–26, 2026</p>
+<h1>Christmas Together</h1>
+<p class="tag">One family. Three nights. Everything organized.</p>
+<ul class="stats"><li><b>12</b><span>Guests</span></li><li><b>8</b><span>Meals</span></li><li><b>3</b><span>Nights</span></li></ul>
+</div>
 <p id="summary"></p>
 <p id="mode"></p>
 </header>
@@ -39,43 +50,68 @@ section{display:flex;flex-direction:column;gap:12px}
 section h2{font-size:1.3rem}
 .hint{margin:-6px 0 0;color:var(--muted);font-size:.95rem}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.daylabel{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.05rem}
-.row{display:grid;grid-template-columns:5.4rem 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;min-height:52px}
-.card>.row:first-child,.daylabel+.row{border-top:0}
-.row.two{grid-template-columns:1fr auto}
-.slot{color:var(--muted);font-size:.9rem;font-weight:600}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.05rem}
+.daynote{font-family:var(--body);font-weight:500;font-size:.9rem;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 14px;min-height:52px}
+.card>.row:first-child,.dayhead+.row{border-top:0}
+.cell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.slot{color:var(--muted);font-size:.85rem;font-weight:600}
 .what{overflow-wrap:anywhere}
 .what.empty{color:var(--muted)}
 .pill{border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:600;white-space:nowrap}
 .pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
 .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
 button{cursor:pointer}
-button:disabled{cursor:default;opacity:1;color:inherit}
-.row:not(:disabled):active,.daylabel:not(:disabled):active{background:var(--bg)}
+.row:active{background:var(--bg)}
 .add{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 16px;font-weight:600}
 .add[hidden]{display:none}
-.daylabel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.daynote{font-family:var(--body);font-weight:500;font-size:.9rem;color:var(--muted)}
 .blank{padding:14px;color:var(--muted)}
+#me{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px}
+#mine{margin:0;padding:0;list-style:none}
+#mine li{padding:11px 14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#mine li:first-child{border-top:0}
+#mine .slot{display:block}
+.stack{display:flex;flex-direction:column;gap:12px}
 </style>
+<section aria-labelledby="h-mine">
+<h2 id="h-mine">My responsibilities</h2>
+<label class="hint" for="me">Pick your name to see everything you have signed up for.</label>
+<select id="me"><option value="">Who are you?</option></select>
+<div class="card"><ul id="mine"><li class="blank">Pick your name above.</li></ul></div>
+</section>
+
 <section aria-labelledby="h-meals">
-<h2 id="h-meals">Meals</h2>
-<p class="hint">Dec 23 to 26. Put your name on a meal or a day's snacks.</p>
-<div id="days" style="display:flex;flex-direction:column;gap:12px"></div>
+<h2 id="h-meals">Meal planner</h2>
+<p class="hint">Tap a meal or a day's snacks, put your name on it and say what you're making.</p>
+<div id="days" class="stack"></div>
 </section>
 
 <section aria-labelledby="h-dinner">
 <h2 id="h-dinner">Christmas dinner</h2>
-<p class="hint">One dish each.</p>
+<p class="hint">Friday, Dec 25. Everyone claims a dish.</p>
 <div id="dishes" class="card"></div>
 <button id="add-dish" class="add" type="button" hidden>Add a dish</button>
 </section>
 
 <section aria-labelledby="h-groc">
-<h2 id="h-groc">Grocery list</h2>
-<p class="hint">One line per item, so nobody doubles up. The first five lines came from the group chat. Remove any you don't need.</p>
-<div id="items" class="card"></div>
-<button id="add-item" class="add" type="button" hidden>Add an item</button>
+<h2 id="h-groc">Shared grocery list</h2>
+<p class="hint">Ingredients for the meals. One line per item, so we buy it once.</p>
+<div id="grocery" class="card"></div>
+<button id="add-grocery" class="add" type="button" hidden>Add a grocery item</button>
+</section>
+
+<section aria-labelledby="h-sup">
+<h2 id="h-sup">Shared supplies</h2>
+<p class="hint">Coffee, drinks and Airbnb essentials. This is a starter list. Remove what you don&#39;t need.</p>
+<div id="supply" class="card"></div>
+<button id="add-supply" class="add" type="button" hidden>Add a supply</button>
+</section>
+
+<section aria-labelledby="h-out">
+<h2 id="h-out">Checkout checklist</h2>
+<p class="hint">Saturday, Dec 26, out by 11 am. This is a starter list. Change it to match the Airbnb's checkout rules.</p>
+<div id="tasks" class="card"></div>
+<button id="add-task" class="add" type="button" hidden>Add a job</button>
 </section>
 </main>
 
@@ -120,8 +156,13 @@ var API='https://zvspjowypcfyntxxzues.supabase.co/rest/v1/entries';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2c3Bqb3d5cGNmeW50eHh6dWVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzU1NjUsImV4cCI6MjExMTk1MTU2NX0.fAj7_WDG6-V2OcGgrLQ_MZ3hzbuozCbGzrr6GewPQWo';
 var HEAD={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 var $=function(id){return document.getElementById(id);};
-var MEALS=['Breakfast','Lunch','Dinner','Snacks'];
-var DAYS=[{label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[3,2]},{label:'Thu, Dec 24',note:'',slots:[0,1,3,2]},{label:'Fri, Dec 25',note:'Christmas Day',slots:[0,1,3,2]},{label:'Sat, Dec 26',note:'Check-out at 11 am',slots:[0]}];
+/* slot ids: 0 breakfast, 1 lunch, 2 dinner, 3 snacks. Third value true = everyone cooks (dish list). */
+var DAYS=[
+ {label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[[3,'Snacks'],[2,'Arrival dinner']]},
+ {label:'Thu, Dec 24',note:'Christmas Eve',slots:[[0,'Breakfast'],[1,'Lunch'],[3,'Snacks'],[2,'Christmas Eve dinner']]},
+ {label:'Fri, Dec 25',note:'Christmas Day',slots:[[0,'Breakfast'],[1,'Lunch'],[3,'Snacks'],[2,'Christmas dinner',true]]},
+ {label:'Sat, Dec 26',note:'Check-out at 11 am',slots:[[0,'Breakfast']]}
+];
 var state=null, loadError=false, cur=null, busy=false;
 
 function h(tag,attrs,kids){
@@ -140,14 +181,14 @@ function str(v,n){return typeof v==='string'?v.slice(0,n):'';}
 function newId(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 function build(rows){
-  var s={people:[],days:DAYS.map(function(d){return {label:d.label,meals:[0,1,2,3].map(function(){return {what:'',who:''};})};}),dishes:[],items:[]};
+  var s={people:[],meals:{},dishes:[],grocery:[],supply:[],tasks:[]};
   rows.sort(function(a,b){return a.id<b.id?-1:1;}).forEach(function(r){
-    var d=r.data||{},m;
-    if(r.kind==='person'){var n=str(d.name,24);if(n&&s.people.indexOf(n)<0)s.people.push(n);}
-    else if(r.kind==='day'&&(m=/^day-([0-3])$/.exec(r.id))){if(str(d.label,80))s.days[+m[1]].label=str(d.label,80);}
-    else if(r.kind==='meal'&&(m=/^meal-([0-3])-([0-3])$/.exec(r.id)))s.days[+m[1]].meals[+m[2]]={what:str(d.what,80),who:str(d.who,24)};
+    var d=r.data||{},n;
+    if(r.kind==='person'){n=str(d.name,24);if(n&&s.people.indexOf(n)<0)s.people.push(n);}
+    else if(r.kind==='meal'&&/^meal-[0-3]-[0-3]$/.test(r.id))s.meals[r.id]={what:str(d.what,80),who:str(d.who,24)};
     else if(r.kind==='dish'&&str(d.dish,80))s.dishes.push({id:r.id,dish:str(d.dish,80),who:str(d.who,24)});
-    else if(r.kind==='item'&&str(d.name,80)){var how=d.how==='buy'||d.how==='home'?d.how:'';s.items.push({id:r.id,name:str(d.name,80),how:how,who:how?str(d.who,24):''});}
+    else if(r.kind==='item'&&str(d.name,80)){var how=d.how==='buy'||d.how==='home'?d.how:'';s[d.cat==='grocery'?'grocery':'supply'].push({id:r.id,name:str(d.name,80),how:how,who:how?str(d.who,24):''});}
+    else if(r.kind==='task'&&str(d.name,80))s.tasks.push({id:r.id,name:str(d.name,80),who:str(d.who,24)});
   });
   return s;
 }
@@ -156,53 +197,84 @@ function load(){
     if(!r.ok)throw new Error('load '+r.status);return r.json();
   }).then(function(rows){state=build(rows);loadError=false;render();},function(){loadError=true;render();});
 }
-
+function meal(di,si){return state.meals['meal-'+di+'-'+si]||{what:'',who:''};}
 function plural(n,one,many){return n+' '+(n===1?one:many);}
+function pill(who,openText){return who?h('span',{class:'pill ok',text:who}):h('span',{class:'pill warn',text:openText||'Open'});}
+function row(cellKids,right,onclick){return h('button',{class:'row',type:'button',onclick:onclick},[h('span',{class:'cell'},cellKids),right]);}
+
+function renderItems(boxId,list,cat){
+  var box=$(boxId);box.replaceChildren();
+  if(!list.length)box.append(h('div',{class:'blank',text:'Nothing here yet.'}));
+  list.map(function(it,i){return {it:it,i:i};})
+    .sort(function(a,b){return (a.it.how?1:0)-(b.it.how?1:0)||a.i-b.i;})
+    .forEach(function(x){var it=x.it;
+      box.append(row([h('span',{class:'what',text:it.name})],
+        !it.how?h('span',{class:'pill warn',text:'Unclaimed'}):h('span',{class:'pill ok',text:it.who+(it.how==='buy'?' buys':' brings')}),
+        function(){openEditor({t:'item',cat:cat,row:it});}));
+    });
+}
+
+function renderMine(){
+  var sel=$('me'),me=mem();
+  if(document.activeElement!==sel){
+    sel.replaceChildren(h('option',{value:'',text:'Who are you?'}));
+    state.people.forEach(function(p){sel.append(h('option',{value:p,text:p}));});
+    sel.value=state.people.indexOf(me)>=0?me:'';
+  }
+  me=sel.value;
+  var ul=$('mine'),lines=[];
+  if(me){
+    DAYS.forEach(function(d,di){d.slots.forEach(function(s){var m=meal(di,s[0]);if(!s[2]&&m.who===me)lines.push([d.label+' · '+s[1],m.what||'Menu to come']);});});
+    state.dishes.forEach(function(d){if(d.who===me)lines.push(['Christmas dinner dish',d.dish]);});
+    state.grocery.concat(state.supply).forEach(function(i){if(i.how&&i.who===me)lines.push([i.how==='buy'?'Buy':'Bring from home',i.name]);});
+    state.tasks.forEach(function(t){if(t.who===me)lines.push(['Checkout job',t.name]);});
+  }
+  ul.replaceChildren();
+  if(!me)ul.append(h('li',{class:'blank',text:'Pick your name above.'}));
+  else if(!lines.length)ul.append(h('li',{class:'blank',text:'Nothing yet. Tap a meal, dish, item or job below to put your name on it.'}));
+  else lines.forEach(function(l){ul.append(h('li',{},[h('span',{class:'slot',text:l[0]}),h('span',{text:l[1]})]));});
+}
 
 function render(){
-  var canEdit=!!state;
   $('mode').textContent=loadError?(state?'Can’t reach the list right now. This may be out of date.':'Can’t reach the list. Check your connection. It will retry on its own.'):state?'Tap any line to claim it or change it. No sign-in needed.':'Loading the plan…';
   if(!state){$('summary').textContent='';return;}
   var slots=0,covered=0;
-  state.days.forEach(function(d,di){DAYS[di].slots.forEach(function(mi){var m=d.meals[mi];slots++;if(m.what||m.who)covered++;});});
-  var open=state.items.filter(function(i){return !i.how;}).length;
-  $('summary').textContent=covered+' of '+slots+' meals and snacks covered · '+plural(state.dishes.length,'dinner dish','dinner dishes')+' · '+plural(open,'grocery item','grocery items')+' unclaimed';
+  DAYS.forEach(function(d,di){d.slots.forEach(function(s){if(s[2]||s[0]===3)return;slots++;if(meal(di,s[0]).who)covered++;});});
+  var open=state.grocery.concat(state.supply).filter(function(i){return !i.how;}).length;
+  var jobs=state.tasks.filter(function(t){return !t.who;}).length;
+  $('summary').textContent=covered+' of '+slots+' meals claimed · '+plural(state.dishes.length,'dinner dish','dinner dishes')+' · '+plural(open,'item','items')+' unclaimed · '+plural(jobs,'checkout job','checkout jobs')+' open';
+
+  renderMine();
 
   var days=$('days');days.replaceChildren();
-  state.days.forEach(function(d,di){
+  DAYS.forEach(function(d,di){
     var card=h('div',{class:'card'});
-    card.append(h('button',{class:'daylabel',type:'button','aria-label':'Rename '+d.label,onclick:function(){openEditor({t:'day',di:di});}},[h('span',{text:d.label}),DAYS[di].note?h('span',{class:'daynote',text:DAYS[di].note}):null]));
-    DAYS[di].slots.forEach(function(mi){var m=d.meals[mi];
-      card.append(h('button',{class:'row',type:'button',onclick:function(){openEditor({t:'meal',di:di,mi:mi});}},[
-        h('span',{class:'slot',text:MEALS[mi]}),
-        h('span',{class:'what'+(m.what?'':' empty'),text:m.what||(m.who?'Menu to come':'Nobody yet')}),
-        m.who?h('span',{class:'pill ok',text:m.who}):h('span',{class:'pill warn',text:'Open'})
-      ]));
+    card.append(h('div',{class:'dayhead'},[h('span',{text:d.label}),h('span',{class:'daynote',text:d.note})]));
+    d.slots.forEach(function(s){
+      if(s[2]){
+        card.append(row([h('span',{class:'slot',text:s[1]}),h('span',{class:'what',text:plural(state.dishes.length,'dish','dishes')+' so far. Tap to see the list.'})],
+          h('span',{class:'pill ok',text:'Everyone'}),function(){$('h-dinner').scrollIntoView({block:'start'});}));
+        return;
+      }
+      var m=meal(di,s[0]);
+      card.append(row([h('span',{class:'slot',text:s[1]}),h('span',{class:'what'+(m.what?'':' empty'),text:m.what||(m.who?'Menu to come':'Nobody yet')})],
+        pill(m.who,'Unassigned'),function(){openEditor({t:'meal',di:di,si:s[0],name:s[1]});}));
     });
     days.append(card);
   });
 
   var dishes=$('dishes');dishes.replaceChildren();
   if(!state.dishes.length)dishes.append(h('div',{class:'blank',text:'No dishes yet.'}));
-  state.dishes.forEach(function(d){
-    dishes.append(h('button',{class:'row two',type:'button',onclick:function(){openEditor({t:'dish',row:d});}},[
-      h('span',{class:'what',text:d.dish}),
-      d.who?h('span',{class:'pill ok',text:d.who}):h('span',{class:'pill warn',text:'Open'})
-    ]));
-  });
+  state.dishes.forEach(function(d){dishes.append(row([h('span',{class:'what',text:d.dish})],pill(d.who),function(){openEditor({t:'dish',row:d});}));});
 
-  var items=$('items');items.replaceChildren();
-  if(!state.items.length)items.append(h('div',{class:'blank',text:'Nothing on the list yet.'}));
-  state.items.map(function(it,i){return {it:it,i:i};})
-    .sort(function(a,b){return (a.it.how?1:0)-(b.it.how?1:0)||a.i-b.i;})
-    .forEach(function(x){
-      var it=x.it;
-      items.append(h('button',{class:'row two',type:'button',onclick:function(){openEditor({t:'item',row:it});}},[
-        h('span',{class:'what',text:it.name}),
-        !it.how?h('span',{class:'pill warn',text:'Unclaimed'}):h('span',{class:'pill ok',text:it.who+(it.how==='buy'?' buys':' brings')})
-      ]));
-    });
-  $('add-dish').hidden=!canEdit;$('add-item').hidden=!canEdit;
+  renderItems('grocery',state.grocery,'grocery');
+  renderItems('supply',state.supply,'supply');
+
+  var tasks=$('tasks');tasks.replaceChildren();
+  if(!state.tasks.length)tasks.append(h('div',{class:'blank',text:'No jobs yet.'}));
+  state.tasks.forEach(function(t){tasks.append(row([h('span',{class:'what',text:t.name})],pill(t.who),function(){openEditor({t:'task',row:t});}));});
+
+  ['add-dish','add-grocery','add-supply','add-task'].forEach(function(id){$(id).hidden=false;});
 }
 
 function textField(label,value,ph){
@@ -232,25 +304,26 @@ function howField(value){
 function openEditor(ctx){
   if(!state||busy)return;
   cur=ctx;var f=$('fields');f.replaceChildren();$('err').textContent='';
-  var title,removeLabel='',focusText=false;
-  if(ctx.t==='day'){
-    title='Rename this day';f.append(textField('Day name',state.days[ctx.di].label,'Dec 24'));focusText=true;
-  }else if(ctx.t==='meal'){
-    var m=state.days[ctx.di].meals[ctx.mi];
-    title=state.days[ctx.di].label+', '+MEALS[ctx.mi].toLowerCase();
-    f.append(textField('What are we eating?',m.what,'Pancakes and bacon'),whoField('Who is making it?',m.who));
+  var title,removeLabel='',focusText=!ctx.row&&ctx.t!=='meal';
+  if(ctx.t==='meal'){
+    var m=meal(ctx.di,ctx.si);
+    title=DAYS[ctx.di].label+' · '+ctx.name;
+    f.append(textField(ctx.si===3?'What snacks?':'What are we eating?',m.what,ctx.si===3?'Chips, veggies and dip':'Pancakes and bacon'),whoField(ctx.si===3?'Who is bringing them?':'Who is making it?',m.who));
     if(m.what||m.who)removeLabel='Clear';
   }else if(ctx.t==='dish'){
     var d=ctx.row||{dish:'',who:''};
     title=ctx.row?'Christmas dinner dish':'Add a Christmas dinner dish';
     f.append(textField('Dish',d.dish,'Mashed potatoes'),whoField('Who is making it?',d.who));
-    if(ctx.row)removeLabel='Remove';else focusText=true;
+  }else if(ctx.t==='task'){
+    var t=ctx.row||{name:'',who:''};
+    title=ctx.row?'Checkout job':'Add a checkout job';
+    f.append(textField('Job',t.name,'Take out the garbage'),whoField('Who is doing it?',t.who));
   }else{
     var it=ctx.row||{name:'',how:'',who:''};
-    title=ctx.row?'Grocery item':'Add a grocery item';
-    f.append(textField('Item',it.name,'Butter, 2 lb'),howField(it.how),whoField('Who has it?',it.who));
-    if(ctx.row)removeLabel='Remove';else focusText=true;
+    title=(ctx.row?'':'Add a ')+(ctx.cat==='grocery'?(ctx.row?'Grocery item':'grocery item'):(ctx.row?'Supply':'supply'));
+    f.append(textField('Item',it.name,ctx.cat==='grocery'?'Butter, 2 lb':'Paper towels'),howField(it.how),whoField('Who has it?',it.who));
   }
+  if(ctx.row)removeLabel='Remove';
   $('sheet-title').textContent=title;
   $('remove').hidden=!removeLabel;$('remove').textContent=removeLabel;
   $('backdrop').hidden=false;
@@ -270,28 +343,28 @@ function collect(){
       if(state.people.indexOf(who)<0)ups.push({id:newId('person'),kind:'person',data:{name:who}});
     }
   }
-  if(cur.t==='day'){
-    if(!text)return fail('Give the day a name, like Dec 24.');
-    ups.push({id:'day-'+cur.di,kind:'day',data:{label:text}});
-  }else if(cur.t==='meal'){
-    if(!text&&!who)return fail('Add the meal, a name, or both.');
-    ups.push({id:'meal-'+cur.di+'-'+cur.mi,kind:'meal',data:{what:text,who:who}});
+  if(cur.t==='meal'){
+    if(!text&&!who)return fail('Add the menu, a name, or both.');
+    ups.push({id:'meal-'+cur.di+'-'+cur.si,kind:'meal',data:{what:text,who:who}});
   }else if(cur.t==='dish'){
     if(!text)return fail('Name the dish.');
     ups.push({id:cur.row?cur.row.id:newId('dish'),kind:'dish',data:{dish:text,who:who}});
+  }else if(cur.t==='task'){
+    if(!text)return fail('Name the job.');
+    ups.push({id:cur.row?cur.row.id:newId('task'),kind:'task',data:{name:text,who:who}});
   }else{
     if(!text)return fail('Name the item.');
     var how=(document.querySelector('input[name=how]:checked')||{}).value||'';
     if(how&&!who)return fail('Pick a name so everyone knows who has it.');
-    ups.push({id:cur.row?cur.row.id:newId('item'),kind:'item',data:{name:text,how:how,who:how?who:''}});
+    ups.push({id:cur.row?cur.row.id:newId('item'),kind:'item',data:{name:text,how:how,who:how?who:'',cat:cur.cat}});
   }
-  if(who)mem(who);
+  if(who&&!mem())mem(who);
   var now=new Date().toISOString();
   ups.forEach(function(u){u.updated_at=now;});
   return fetch(API+'?on_conflict=id',{method:'POST',headers:Object.assign({Prefer:'resolution=merge-duplicates,return=minimal'},HEAD),body:JSON.stringify(ups)});
 }
 function removeCur(){
-  var id=cur.t==='meal'?'meal-'+cur.di+'-'+cur.mi:cur.row&&cur.row.id;
+  var id=cur.t==='meal'?'meal-'+cur.di+'-'+cur.si:cur.row&&cur.row.id;
   if(!id)return null;
   return fetch(API+'?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:HEAD});
 }
@@ -311,9 +384,12 @@ $('cancel').addEventListener('click',closeEditor);
 $('backdrop').addEventListener('click',function(e){if(e.target===$('backdrop'))closeEditor();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeEditor();});
 $('add-dish').addEventListener('click',function(){openEditor({t:'dish'});});
-$('add-item').addEventListener('click',function(){openEditor({t:'item'});});
+$('add-grocery').addEventListener('click',function(){openEditor({t:'item',cat:'grocery'});});
+$('add-supply').addEventListener('click',function(){openEditor({t:'item',cat:'supply'});});
+$('add-task').addEventListener('click',function(){openEditor({t:'task'});});
+$('me').addEventListener('change',function(){mem($('me').value);$('me').blur();if(state)renderMine();});
 
-function refresh(){if(!document.hidden&&!cur&&!busy)load();}
+function refresh(){if(!document.hidden&&!cur&&!busy&&document.activeElement!==$('me'))load();}
 render();load();
 setInterval(refresh,15000);
 document.addEventListener('visibilitychange',refresh);
