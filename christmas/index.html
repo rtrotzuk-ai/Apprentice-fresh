@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Meal Plan</title>
+<link id="fonts" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style id="css">
+/* One phone-width column: summary first, then meals by day, Christmas dinner, groceries. Open things wear an amber pill. */
+:root{--bg:#f2f6f4;--surface:#fff;--ink:#16241f;--muted:#5a6d65;--line:#d7e1dc;--accent:#1f6b52;--accent-ink:#fff;--warn-bg:#fdebc4;--warn-ink:#734600;--ok-bg:#dbefe5;--ok-ink:#164f3d;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1613;--surface:#17221e;--ink:#e7f0eb;--muted:#9bafa6;--line:#2a3a34;--accent:#62c6a1;--accent-ink:#08231a;--warn-bg:#4a3608;--warn-ink:#ffd98a;--ok-bg:#163b2f;--ok-ink:#a9e6cd}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1613;--surface:#17221e;--ink:#e7f0eb;--muted:#9bafa6;--line:#2a3a34;--accent:#62c6a1;--accent-ink:#08231a;--warn-bg:#4a3608;--warn-ink:#ffd98a;--ok-bg:#163b2f;--ok-ink:#a9e6cd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+main{max-width:640px;margin:0 auto;padding:24px 16px 96px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:2rem;line-height:1.1}
+#summary{margin:8px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+#mode{margin:6px 0 0;color:var(--muted);min-height:1.45em}
+</style>
+<main>
+<header>
+<h1>Christmas meal plan</h1>
+<p id="summary"></p>
+<p id="mode"></p>
+</header>
+
+<style>
+section{display:flex;flex-direction:column;gap:12px}
+section h2{font-size:1.3rem}
+.hint{margin:-6px 0 0;color:var(--muted);font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.daylabel{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.05rem}
+.row{display:grid;grid-template-columns:5.4rem 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;min-height:52px}
+.card>.row:first-child,.daylabel+.row{border-top:0}
+.row.two{grid-template-columns:1fr auto}
+.slot{color:var(--muted);font-size:.9rem;font-weight:600}
+.what{overflow-wrap:anywhere}
+.what.empty{color:var(--muted)}
+.pill{border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:1;color:inherit}
+.row:not(:disabled):active,.daylabel:not(:disabled):active{background:var(--bg)}
+.add{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 16px;font-weight:600}
+.add[hidden]{display:none}
+.blank{padding:14px;color:var(--muted)}
+</style>
+<section aria-labelledby="h-meals">
+<h2 id="h-meals">Meals</h2>
+<p class="hint">Three days, three meals a day. Put your name on one.</p>
+<div id="days" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<section aria-labelledby="h-dinner">
+<h2 id="h-dinner">Christmas dinner</h2>
+<p class="hint">One dish each.</p>
+<div id="dishes" class="card"></div>
+<button id="add-dish" class="add" type="button" hidden>Add a dish</button>
+</section>
+
+<section aria-labelledby="h-groc">
+<h2 id="h-groc">Grocery list</h2>
+<p class="hint">One line per item, so nobody doubles up. The first five lines came from the group chat. Remove any you don't need.</p>
+<div id="items" class="card"></div>
+<button id="add-item" class="add" type="button" hidden>Add an item</button>
+</section>
+</main>
+
+<style>
+#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#backdrop[hidden]{display:none}
+#sheet{background:var(--surface);width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:14px;max-height:92%;overflow:auto}
+#sheet h2{font-size:1.2rem}
+#fields{display:flex;flex-direction:column;gap:14px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label,.f legend{font-weight:600;font-size:.95rem;padding:0}
+.f input[type=text],.f select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+fieldset.f{border:0;margin:0;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg input{position:absolute;opacity:0}
+.seg label{display:block;text-align:center;padding:11px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:.9rem}
+.seg input:checked+label{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+#err{color:var(--warn-ink);background:var(--warn-bg);border-radius:8px;padding:8px 10px;margin:0}
+#err:empty{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{border-radius:10px;padding:12px 16px;font-weight:600;border:1px solid var(--line);background:none}
+.actions #save{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);flex:1}
+.actions #remove[hidden]{display:none}
+</style>
+<div id="backdrop" hidden>
+<form id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+<h2 id="sheet-title"></h2>
+<div id="fields"></div>
+<p id="err" role="alert"></p>
+<div class="actions">
+<button id="save" type="submit">Save</button>
+<button id="remove" type="button">Remove</button>
+<button id="cancel" type="button">Cancel</button>
+</div>
+</form>
+</div>
+</div>
+<script>
+(function(){
+var API='https://zvspjowypcfyntxxzues.supabase.co/rest/v1/entries';
+var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2c3Bqb3d5cGNmeW50eHh6dWVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzU1NjUsImV4cCI6MjExMTk1MTU2NX0.fAj7_WDG6-V2OcGgrLQ_MZ3hzbuozCbGzrr6GewPQWo';
+var HEAD={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+var $=function(id){return document.getElementById(id);};
+var MEALS=['Breakfast','Lunch','Dinner'];
+var state=null, loadError=false, cur=null, busy=false;
+
+function h(tag,attrs,kids){
+  var e=document.createElement(tag),k,v;
+  for(k in (attrs||{})){v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);}
+  (kids||[]).forEach(function(c){if(c)e.append(c);});
+  return e;
+}
+function mem(set){try{if(set!==undefined)localStorage.setItem('xmas-me',set);return localStorage.getItem('xmas-me')||'';}catch(e){return '';}}
+function str(v,n){return typeof v==='string'?v.slice(0,n):'';}
+function newId(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+function build(rows){
+  var s={people:[],days:[0,1,2].map(function(d){return {label:'Day '+(d+1),meals:[0,1,2].map(function(){return {what:'',who:''};})};}),dishes:[],items:[]};
+  rows.sort(function(a,b){return a.id<b.id?-1:1;}).forEach(function(r){
+    var d=r.data||{},m;
+    if(r.kind==='person'){var n=str(d.name,24);if(n&&s.people.indexOf(n)<0)s.people.push(n);}
+    else if(r.kind==='day'&&(m=/^day-([0-2])$/.exec(r.id))){if(str(d.label,80))s.days[+m[1]].label=str(d.label,80);}
+    else if(r.kind==='meal'&&(m=/^meal-([0-2])-([0-2])$/.exec(r.id)))s.days[+m[1]].meals[+m[2]]={what:str(d.what,80),who:str(d.who,24)};
+    else if(r.kind==='dish'&&str(d.dish,80))s.dishes.push({id:r.id,dish:str(d.dish,80),who:str(d.who,24)});
+    else if(r.kind==='item'&&str(d.name,80)){var how=d.how==='buy'||d.how==='home'?d.how:'';s.items.push({id:r.id,name:str(d.name,80),how:how,who:how?str(d.who,24):''});}
+  });
+  return s;
+}
+function load(){
+  return fetch(API+'?select=id,kind,data',{headers:HEAD,cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('load '+r.status);return r.json();
+  }).then(function(rows){state=build(rows);loadError=false;render();},function(){loadError=true;render();});
+}
+
+function plural(n,one,many){return n+' '+(n===1?one:many);}
+
+function render(){
+  var canEdit=!!state;
+  $('mode').textContent=loadError?(state?'Can’t reach the list right now. This may be out of date.':'Can’t reach the list. Check your connection. It will retry on its own.'):state?'Tap any line to claim it or change it. No sign-in needed.':'Loading the plan…';
+  if(!state){$('summary').textContent='';return;}
+  var slots=0,covered=0;
+  state.days.forEach(function(d){d.meals.forEach(function(m){slots++;if(m.what||m.who)covered++;});});
+  var open=state.items.filter(function(i){return !i.how;}).length;
+  $('summary').textContent=covered+' of '+slots+' meals covered · '+plural(state.dishes.length,'dinner dish','dinner dishes')+' · '+plural(open,'grocery item','grocery items')+' unclaimed';
+
+  var days=$('days');days.replaceChildren();
+  state.days.forEach(function(d,di){
+    var card=h('div',{class:'card'});
+    card.append(h('button',{class:'daylabel',type:'button','aria-label':'Rename '+d.label,text:d.label,onclick:function(){openEditor({t:'day',di:di});}}));
+    d.meals.forEach(function(m,mi){
+      card.append(h('button',{class:'row',type:'button',onclick:function(){openEditor({t:'meal',di:di,mi:mi});}},[
+        h('span',{class:'slot',text:MEALS[mi]}),
+        h('span',{class:'what'+(m.what?'':' empty'),text:m.what||(m.who?'Menu to come':'Nobody yet')}),
+        m.who?h('span',{class:'pill ok',text:m.who}):h('span',{class:'pill warn',text:'Open'})
+      ]));
+    });
+    days.append(card);
+  });
+
+  var dishes=$('dishes');dishes.replaceChildren();
+  if(!state.dishes.length)dishes.append(h('div',{class:'blank',text:'No dishes yet.'}));
+  state.dishes.forEach(function(d){
+    dishes.append(h('button',{class:'row two',type:'button',onclick:function(){openEditor({t:'dish',row:d});}},[
+      h('span',{class:'what',text:d.dish}),
+      d.who?h('span',{class:'pill ok',text:d.who}):h('span',{class:'pill warn',text:'Open'})
+    ]));
+  });
+
+  var items=$('items');items.replaceChildren();
+  if(!state.items.length)items.append(h('div',{class:'blank',text:'Nothing on the list yet.'}));
+  state.items.map(function(it,i){return {it:it,i:i};})
+    .sort(function(a,b){return (a.it.how?1:0)-(b.it.how?1:0)||a.i-b.i;})
+    .forEach(function(x){
+      var it=x.it;
+      items.append(h('button',{class:'row two',type:'button',onclick:function(){openEditor({t:'item',row:it});}},[
+        h('span',{class:'what',text:it.name}),
+        !it.how?h('span',{class:'pill warn',text:'Unclaimed'}):h('span',{class:'pill ok',text:it.who+(it.how==='buy'?' buys':' brings')})
+      ]));
+    });
+  $('add-dish').hidden=!canEdit;$('add-item').hidden=!canEdit;
+}
+
+function textField(label,value,ph){
+  return h('div',{class:'f'},[h('label',{for:'f-text',text:label}),h('input',{id:'f-text',type:'text',maxlength:'80',autocomplete:'off',placeholder:ph,value:value||''})]);
+}
+function whoField(label,value){
+  var sel=h('select',{id:'f-who'});
+  sel.append(h('option',{value:'',text:'Nobody yet'}));
+  state.people.forEach(function(p){sel.append(h('option',{value:p,text:p}));});
+  sel.append(h('option',{value:'__new',text:'Someone else…'}));
+  var pick=value||mem();
+  sel.value=state.people.indexOf(pick)>=0?pick:'';
+  var extra=h('input',{id:'f-newwho',type:'text',maxlength:'24',autocomplete:'off',placeholder:'Their name','aria-label':'New name',hidden:true});
+  sel.addEventListener('change',function(){extra.hidden=sel.value!=='__new';if(!extra.hidden)extra.focus();});
+  return h('div',{class:'f'},[h('label',{for:'f-who',text:label}),sel,extra]);
+}
+function howField(value){
+  var seg=h('div',{class:'seg'});
+  [['','Unclaimed'],['buy','Will buy'],['home','From home']].forEach(function(o,n){
+    var inp=h('input',{type:'radio',name:'how',id:'f-how-'+n,value:o[0]});
+    inp.checked=(value||'')===o[0];
+    seg.append(h('span',{},[inp,h('label',{for:'f-how-'+n,text:o[1]})]));
+  });
+  return h('fieldset',{class:'f'},[h('legend',{text:'How is it getting there?'}),seg]);
+}
+
+function openEditor(ctx){
+  if(!state||busy)return;
+  cur=ctx;var f=$('fields');f.replaceChildren();$('err').textContent='';
+  var title,removeLabel='',focusText=false;
+  if(ctx.t==='day'){
+    title='Rename this day';f.append(textField('Day name',state.days[ctx.di].label,'Dec 24'));focusText=true;
+  }else if(ctx.t==='meal'){
+    var m=state.days[ctx.di].meals[ctx.mi];
+    title=state.days[ctx.di].label+', '+MEALS[ctx.mi].toLowerCase();
+    f.append(textField('What are we eating?',m.what,'Pancakes and bacon'),whoField('Who is making it?',m.who));
+    if(m.what||m.who)removeLabel='Clear';
+  }else if(ctx.t==='dish'){
+    var d=ctx.row||{dish:'',who:''};
+    title=ctx.row?'Christmas dinner dish':'Add a Christmas dinner dish';
+    f.append(textField('Dish',d.dish,'Mashed potatoes'),whoField('Who is making it?',d.who));
+    if(ctx.row)removeLabel='Remove';else focusText=true;
+  }else{
+    var it=ctx.row||{name:'',how:'',who:''};
+    title=ctx.row?'Grocery item':'Add a grocery item';
+    f.append(textField('Item',it.name,'Butter, 2 lb'),howField(it.how),whoField('Who has it?',it.who));
+    if(ctx.row)removeLabel='Remove';else focusText=true;
+  }
+  $('sheet-title').textContent=title;
+  $('remove').hidden=!removeLabel;$('remove').textContent=removeLabel;
+  $('backdrop').hidden=false;
+  if(focusText)$('f-text').focus();
+}
+function closeEditor(){if(busy)return;$('backdrop').hidden=true;cur=null;}
+function fail(msg){$('err').textContent=msg;return null;}
+
+function collect(){
+  var ups=[],text=($('f-text').value||'').trim().slice(0,80),who='';
+  var sel=$('f-who');
+  if(sel){
+    who=sel.value;
+    if(who==='__new'){
+      who=($('f-newwho').value||'').trim().slice(0,24);
+      if(!who)return fail('Type their name, or pick one from the list.');
+      if(state.people.indexOf(who)<0)ups.push({id:newId('person'),kind:'person',data:{name:who}});
+    }
+  }
+  if(cur.t==='day'){
+    if(!text)return fail('Give the day a name, like Dec 24.');
+    ups.push({id:'day-'+cur.di,kind:'day',data:{label:text}});
+  }else if(cur.t==='meal'){
+    if(!text&&!who)return fail('Add the meal, a name, or both.');
+    ups.push({id:'meal-'+cur.di+'-'+cur.mi,kind:'meal',data:{what:text,who:who}});
+  }else if(cur.t==='dish'){
+    if(!text)return fail('Name the dish.');
+    ups.push({id:cur.row?cur.row.id:newId('dish'),kind:'dish',data:{dish:text,who:who}});
+  }else{
+    if(!text)return fail('Name the item.');
+    var how=(document.querySelector('input[name=how]:checked')||{}).value||'';
+    if(how&&!who)return fail('Pick a name so everyone knows who has it.');
+    ups.push({id:cur.row?cur.row.id:newId('item'),kind:'item',data:{name:text,how:how,who:how?who:''}});
+  }
+  if(who)mem(who);
+  var now=new Date().toISOString();
+  ups.forEach(function(u){u.updated_at=now;});
+  return fetch(API+'?on_conflict=id',{method:'POST',headers:Object.assign({Prefer:'resolution=merge-duplicates,return=minimal'},HEAD),body:JSON.stringify(ups)});
+}
+function removeCur(){
+  var id=cur.t==='meal'?'meal-'+cur.di+'-'+cur.mi:cur.row&&cur.row.id;
+  if(!id)return null;
+  return fetch(API+'?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:HEAD});
+}
+function commit(req){
+  if(!req||busy)return;
+  busy=true;$('save').textContent='Saving…';$('err').textContent='';
+  req.then(function(r){if(!r.ok)throw new Error('save '+r.status);return load();}).then(function(){
+    busy=false;$('save').textContent='Save';closeEditor();
+  },function(){
+    busy=false;$('save').textContent='Save';fail('That did not save. Check your connection and try again.');
+  });
+}
+
+$('sheet').addEventListener('submit',function(e){e.preventDefault();if(cur&&!busy)commit(collect());});
+$('remove').addEventListener('click',function(){if(cur&&!busy)commit(removeCur());});
+$('cancel').addEventListener('click',closeEditor);
+$('backdrop').addEventListener('click',function(e){if(e.target===$('backdrop'))closeEditor();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeEditor();});
+$('add-dish').addEventListener('click',function(){openEditor({t:'dish'});});
+$('add-item').addEventListener('click',function(){openEditor({t:'item'});});
+
+function refresh(){if(!document.hidden&&!cur&&!busy)load();}
+render();load();
+setInterval(refresh,15000);
+document.addEventListener('visibilitychange',refresh);
+})();
+</script>
+</body>
+</html>
