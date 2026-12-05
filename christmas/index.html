@@ -75,9 +75,10 @@ button{cursor:pointer}
 </style>
 <section aria-labelledby="h-mine">
 <h2 id="h-mine">My responsibilities</h2>
-<label class="hint" for="me">Pick your name to see everything you have signed up for.</label>
-<select id="me"><option value="">Who are you?</option></select>
-<div class="card"><ul id="mine"><li class="blank">Pick your name above.</li></ul></div>
+<label class="hint" for="me">Type your name to see everything you have signed up for.</label>
+<input id="me" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Your name" list="names">
+<datalist id="names"></datalist>
+<div class="card"><ul id="mine"><li class="blank">Type your name above.</li></ul></div>
 </section>
 
 <section aria-labelledby="h-meals">
@@ -190,8 +191,10 @@ function build(rows){
     else if(r.kind==='item'&&str(d.name,80)){var how=d.how==='buy'||d.how==='home'?d.how:'';s[d.cat==='grocery'?'grocery':'supply'].push({id:r.id,name:str(d.name,80),how:how,who:how?str(d.who,24):''});}
     else if(r.kind==='task'&&str(d.name,80))s.tasks.push({id:r.id,name:str(d.name,80),who:str(d.who,24)});
   });
+  [s.dishes,s.grocery,s.supply,s.tasks,Object.keys(s.meals).map(function(k){return s.meals[k];})].forEach(function(l){l.forEach(function(x){if(x.who&&!same(s.people,x.who))s.people.push(x.who);});});
   return s;
 }
+function same(list,name){var n=name.trim().toLowerCase();for(var i=0;i<list.length;i++)if(list[i].toLowerCase()===n)return list[i];return '';}
 function load(){
   return fetch(API+'?select=id,kind,data',{headers:HEAD,cache:'no-store'}).then(function(r){
     if(!r.ok)throw new Error('load '+r.status);return r.json();
@@ -215,22 +218,21 @@ function renderItems(boxId,list,cat){
 }
 
 function renderMine(){
-  var sel=$('me'),me=mem();
-  if(document.activeElement!==sel){
-    sel.replaceChildren(h('option',{value:'',text:'Who are you?'}));
-    state.people.forEach(function(p){sel.append(h('option',{value:p,text:p}));});
-    sel.value=state.people.indexOf(me)>=0?me:'';
-  }
-  me=sel.value;
+  var inp=$('me'),me=mem();
+  var dl=$('names');dl.replaceChildren();
+  state.people.forEach(function(p){dl.append(h('option',{value:p}));});
+  if(document.activeElement!==inp)inp.value=me;
+  me=me.toLowerCase();
+  function is(w){return !!w&&w.toLowerCase()===me;}
   var ul=$('mine'),lines=[];
   if(me){
-    DAYS.forEach(function(d,di){d.slots.forEach(function(s){var m=meal(di,s[0]);if(!s[2]&&m.who===me)lines.push([d.label+' · '+s[1],m.what||'Menu to come']);});});
-    state.dishes.forEach(function(d){if(d.who===me)lines.push(['Christmas dinner dish',d.dish]);});
-    state.grocery.concat(state.supply).forEach(function(i){if(i.how&&i.who===me)lines.push([i.how==='buy'?'Buy':'Bring from home',i.name]);});
-    state.tasks.forEach(function(t){if(t.who===me)lines.push(['Checkout job',t.name]);});
+    DAYS.forEach(function(d,di){d.slots.forEach(function(s){var m=meal(di,s[0]);if(!s[2]&&is(m.who))lines.push([d.label+' · '+s[1],m.what||'Menu to come']);});});
+    state.dishes.forEach(function(d){if(is(d.who))lines.push(['Christmas dinner dish',d.dish]);});
+    state.grocery.concat(state.supply).forEach(function(i){if(i.how&&is(i.who))lines.push([i.how==='buy'?'Buy':'Bring from home',i.name]);});
+    state.tasks.forEach(function(t){if(is(t.who))lines.push(['Checkout job',t.name]);});
   }
   ul.replaceChildren();
-  if(!me)ul.append(h('li',{class:'blank',text:'Pick your name above.'}));
+  if(!me)ul.append(h('li',{class:'blank',text:'Type your name above.'}));
   else if(!lines.length)ul.append(h('li',{class:'blank',text:'Nothing yet. Tap a meal, dish, item or job below to put your name on it.'}));
   else lines.forEach(function(l){ul.append(h('li',{},[h('span',{class:'slot',text:l[0]}),h('span',{text:l[1]})]));});
 }
@@ -281,15 +283,7 @@ function textField(label,value,ph){
   return h('div',{class:'f'},[h('label',{for:'f-text',text:label}),h('input',{id:'f-text',type:'text',maxlength:'80',autocomplete:'off',placeholder:ph,value:value||''})]);
 }
 function whoField(label,value){
-  var sel=h('select',{id:'f-who'});
-  sel.append(h('option',{value:'',text:'Nobody yet'}));
-  state.people.forEach(function(p){sel.append(h('option',{value:p,text:p}));});
-  sel.append(h('option',{value:'__new',text:'Someone else…'}));
-  var pick=value||mem();
-  sel.value=state.people.indexOf(pick)>=0?pick:'';
-  var extra=h('input',{id:'f-newwho',type:'text',maxlength:'24',autocomplete:'off',placeholder:'Their name','aria-label':'New name',hidden:true});
-  sel.addEventListener('change',function(){extra.hidden=sel.value!=='__new';if(!extra.hidden)extra.focus();});
-  return h('div',{class:'f'},[h('label',{for:'f-who',text:label}),sel,extra]);
+  return h('div',{class:'f'},[h('label',{for:'f-who',text:label}),h('input',{id:'f-who',type:'text',maxlength:'24',autocomplete:'off',autocapitalize:'words',placeholder:'Type a name',list:'names',value:value||mem()})]);
 }
 function howField(value){
   var seg=h('div',{class:'seg'});
@@ -334,15 +328,8 @@ function fail(msg){$('err').textContent=msg;return null;}
 
 function collect(){
   var ups=[],text=($('f-text').value||'').trim().slice(0,80),who='';
-  var sel=$('f-who');
-  if(sel){
-    who=sel.value;
-    if(who==='__new'){
-      who=($('f-newwho').value||'').trim().slice(0,24);
-      if(!who)return fail('Type their name, or pick one from the list.');
-      if(state.people.indexOf(who)<0)ups.push({id:newId('person'),kind:'person',data:{name:who}});
-    }
-  }
+  var wf=$('f-who');
+  if(wf){who=(wf.value||'').trim().slice(0,24);who=same(state.people,who)||who;}
   if(cur.t==='meal'){
     if(!text&&!who)return fail('Add the menu, a name, or both.');
     ups.push({id:'meal-'+cur.di+'-'+cur.si,kind:'meal',data:{what:text,who:who}});
@@ -387,7 +374,8 @@ $('add-dish').addEventListener('click',function(){openEditor({t:'dish'});});
 $('add-grocery').addEventListener('click',function(){openEditor({t:'item',cat:'grocery'});});
 $('add-supply').addEventListener('click',function(){openEditor({t:'item',cat:'supply'});});
 $('add-task').addEventListener('click',function(){openEditor({t:'task'});});
-$('me').addEventListener('change',function(){mem($('me').value);$('me').blur();if(state)renderMine();});
+$('me').addEventListener('change',function(){var v=$('me').value.trim().slice(0,24);if(state)v=same(state.people,v)||v;mem(v);$('me').blur();if(state)renderMine();});
+$('me').addEventListener('keydown',function(e){if(e.key==='Enter')$('me').blur();});
 
 function refresh(){if(!document.hidden&&!cur&&!busy&&document.activeElement!==$('me'))load();}
 render();load();
