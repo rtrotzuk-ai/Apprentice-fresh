@@ -121,7 +121,7 @@ var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
 var HEAD={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 var $=function(id){return document.getElementById(id);};
 var MEALS=['Breakfast','Lunch','Dinner'];
-var DAYS=[{label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[2]},{label:'Thu, Dec 24',note:'',slots:[0,1,2]},{label:'Fri, Dec 25',note:'Christmas Day',slots:[0,1,2]},{label:'Sat, Dec 26',note:'Heading home',slots:[0]}];
+var DAYS=[{label:'Wed, Dec 23',note:'Check-in around 3 pm',slots:[2]},{label:'Thu, Dec 24',note:'',slots:[0,1,2]},{label:'Fri, Dec 25',note:'Christmas Day',slots:[0,1,2]},{label:'Sat, Dec 26',note:'Check-out at 11 am',slots:[0]}];
 var state=null, loadError=false, cur=null, busy=false;
 
 function h(tag,attrs,kids){
